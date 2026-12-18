@@ -13,7 +13,7 @@ import { ComingSoonBadge } from "@/components/ui/coming-soon-badge";
 const navigation = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "My Progress", href: "/dashboard#progress", icon: ChartNoAxesCombined },
-  { label: "My Resume", href: "/dashboard#resume", icon: FileUser, comingSoon: true },
+  { label: "My Resume", href: "/dashboard#resume", icon: FileUser },
   { label: "Job Match", href: "/dashboard#job-match", icon: Target, comingSoon: true },
   { label: "Interview Prep", href: "/dashboard#interviews", icon: MessagesSquare, comingSoon: true },
 ];
