@@ -15,7 +15,17 @@ NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-Both values are sent to the browser, which is safe because Row Level Security protects the data. **Never** put a secret or `service_role` key here. This app doesn't need one.
+Both values are sent to the browser, which is safe because Row Level Security protects the data. **Never** put a secret or `service_role` key in a `NEXT_PUBLIC_` variable.
+
+Resume uploads also need two server-only values:
+
+```bash
+SUPABASE_SECRET_KEY=sb_secret_...
+CRON_SECRET=a-long-random-value
+```
+
+- `SUPABASE_SECRET_KEY` is a **secret** key from the same API Keys page. It bypasses Row Level Security, so keep it out of the browser, the repository and screenshots. The older `service_role` key also works.
+- `CRON_SECRET` is any random value of at least 16 characters. It protects the [cleanup job](resume-storage-security.md#3-deleting-a-resume-and-cleaning-up-orphans).
 
 Restart `npm run dev` after saving the file.
 
@@ -91,6 +101,7 @@ The redirect URI in Google points to Supabase, not to this app. Supabase then re
 |---|---|
 | "Supabase is not configured" in the terminal | `.env.local` is empty, or the dev server wasn't restarted |
 | "We couldn't load this page" on the dashboard | The migration in step 2 hasn't been run |
+| "Something went wrong on our side" when uploading | `SUPABASE_SECRET_KEY` is missing or is the publishable key, or the dev server wasn't restarted. The terminal says which |
 | A Google or email link returns to the home page | The callback URL is missing from step 3 |
 | Google shows `redirect_uri_mismatch` | The redirect URI in step 5 doesn't exactly match your project |
 | No confirmation email arrives | The built-in email limits described in step 4 |
