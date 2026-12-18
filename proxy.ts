@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { getSafeNextPath, PROTECTED_PATHS } from "@/lib/auth/routes";
+import { getSafeNextPath, PROTECTED_PATHS, type ProtectedPath } from "@/lib/auth/routes";
 import { getVerifiedClaims } from "@/lib/supabase/claims";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
@@ -9,6 +9,14 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
  * Refreshes the Supabase session and redirects early. This is a convenience, not the
  * security boundary: pages and Server Actions check the user themselves, and RLS guards the data.
  */
+const SIGNED_OUT_DESTINATIONS: Record<ProtectedPath, string> = {
+  "/dashboard": "/login",
+  // Onboarding is where new visitors start, so offer them an account first.
+  "/onboarding": "/register",
+  // Reaching this without a session means the reset link was not used or has expired.
+  "/reset-password": "/forgot-password?error=link",
+};
+
 export async function proxy(request: NextRequest) {
   // Server Actions are POSTs to these paths. They verify and refresh the session themselves.
   if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
@@ -40,9 +48,8 @@ export async function proxy(request: NextRequest) {
 
   let destination: URL | null = null;
   if (isProtected && !data) {
-    // Onboarding is where new visitors start, so offer them an account first.
-    destination = new URL(pathname === "/onboarding" ? "/register" : "/login", request.url);
-    destination.searchParams.set("next", pathname);
+    destination = new URL(SIGNED_OUT_DESTINATIONS[pathname as ProtectedPath], request.url);
+    if (pathname !== "/reset-password") destination.searchParams.set("next", pathname);
   } else if (!isProtected && data) {
     destination = new URL(getSafeNextPath(searchParams.get("next")), request.url);
   }
@@ -55,5 +62,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard", "/onboarding", "/login", "/register"],
+  matcher: ["/dashboard", "/onboarding", "/reset-password", "/login", "/register", "/forgot-password"],
 };

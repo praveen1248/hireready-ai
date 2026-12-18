@@ -53,6 +53,13 @@ Under **Authentication → Sign In / Providers → Email**:
 
 Supabase's built-in email service is for testing. It has a low hourly limit and may only deliver to members of your Supabase organization. Set up custom SMTP before real users register.
 
+### Email links
+
+Confirmation, resend and password reset emails all return to `/auth/callback`, so the redirect URL from step 3 covers them. The default email templates work as they are. Two limits apply to every link:
+
+- It must be opened in the browser that requested it.
+- Only the most recent link requested in that browser works.
+
 ## 5. Turn on Google sign-in
 
 "Continue with Google" won't work until this is done.
@@ -74,7 +81,9 @@ The redirect URI in Google points to Supabase, not to this app. Supabase then re
 4. Edit the profile. `updated_at` should change and `created_at` should not.
 5. Log out, then open `/dashboard`. You should be sent to `/login`.
 6. Register a second account. Its profile form should be empty.
-7. Log in with Google.
+7. On the login page, choose **Forgot your password?** and request a link. Open it, set a new password, log out, and log in with the new password.
+8. Register with Confirm email on, then use **Resend confirmation email**. Only the newest link should work.
+9. Log in with Google.
 
 ## Troubleshooting
 
@@ -85,3 +94,4 @@ The redirect URI in Google points to Supabase, not to this app. Supabase then re
 | A Google or email link returns to the home page | The callback URL is missing from step 3 |
 | Google shows `redirect_uri_mismatch` | The redirect URI in step 5 doesn't exactly match your project |
 | No confirmation email arrives | The built-in email limits described in step 4 |
+| A reset link opens "Reset your password" with an error | The link expired, was opened in another browser, or a newer one was requested |

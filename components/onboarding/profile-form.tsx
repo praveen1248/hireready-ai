@@ -5,14 +5,12 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { saveProfile } from "@/app/onboarding/actions";
 import { FormField } from "@/components/ui/form-field";
-import { useLocalProfileDraft } from "@/hooks/use-local-profile-draft";
 import { EMPTY_PROFILE, MAX_FIELD_LENGTH, normalizeProfile, validateProfile, type ProfileErrors } from "@/lib/profile";
 import { CAREER_STAGES, type CandidateProfile } from "@/types";
 
 const focusOnMount = (element: HTMLElement | null) => element?.focus();
 
 export function ProfileForm({ savedProfile }: { savedProfile: CandidateProfile | null }) {
-  const localDraft = useLocalProfileDraft();
   // Only unsaved edits live in state; everything else comes from the saved profile.
   const [edits, setEdits] = useState<Partial<CandidateProfile>>({});
   const [errors, setErrors] = useState<ProfileErrors>({});
@@ -20,7 +18,6 @@ export function ProfileForm({ savedProfile }: { savedProfile: CandidateProfile |
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const canUseLocalDraft = !savedProfile && localDraft !== null && Object.keys(edits).length === 0;
   const values: CandidateProfile = { ...EMPTY_PROFILE, ...savedProfile, ...edits };
 
   // Next.js keeps this page mounted while hidden, so clear the old result on leaving.
@@ -88,12 +85,6 @@ export function ProfileForm({ savedProfile }: { savedProfile: CandidateProfile |
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{savedProfile ? "Update your profile." : "Let’s get to know you."}</h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">{savedProfile ? "These are the details saved to your account. Change anything that is out of date." : "Share a few details so your future resume insights and interview practice are relevant to your goals."}</p>
       </div>
-      {canUseLocalDraft && (
-        <div className="mt-6 flex flex-col gap-3 rounded-xl bg-[#f6f4ff] p-4 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-          <p>This browser has details saved from before you had an account.</p>
-          <button type="button" onClick={() => setEdits(localDraft)} className="shrink-0 self-start font-semibold text-[#5c4dc7] hover:underline">Use those details</button>
-        </div>
-      )}
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
         <FormField label="Full name" error={errors.fullName}>
           {(control) => <input {...control} name="fullName" required maxLength={MAX_FIELD_LENGTH} autoComplete="name" value={values.fullName} onChange={(event) => updateField("fullName", event.target.value)} placeholder="Enter your name" />}
